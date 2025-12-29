@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赵老师 - 匠心相框制作指导</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+        .chat-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .chat-header {
+            background-color: #4285f4;
+            color: white;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .teacher-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+        .header-text h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        .header-text p {
+            font-size: 14px;
+            margin-top: 4px;
+            opacity: 0.9;
+        }
+        .chat-messages {
+            height: 500px;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .message {
+            margin-bottom: 20px;
+            max-width: 70%;
+            clear: both;
+        }
+        .teacher-message {
+            float: left;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+        .student-message {
+            float: right;
+        }
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.5;
+            position: relative;
+        }
+        .teacher-message .message-content {
+            background-color: #e3f2fd;
+            color: #202124;
+            border-top-left-radius: 4px;
+        }
+        .student-message .message-content {
+            background-color: #4285f4;
+            color: white;
+            border-top-right-radius: 4px;
+        }
+        .message-name {
+            font-size: 12px;
+            margin-bottom: 4px;
+            opacity: 0.7;
+        }
+        .chat-input {
+            padding: 16px;
+            background-color: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+        }
+        .chat-input input:focus {
+            border-color: #4285f4;
+        }
+        .chat-input button {
+            padding: 12px 24px;
+            background-color: #4285f4;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .chat-input button:hover {
+            background-color: #3367d6;
+        }
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background-color: #ccc;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <img 
+                src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/e26e5acd1d2a49dfa0d138683f09b0aa.png~tplv-a9rns2rl98-image.png?rcl=202512261705509B57274155E01EDB9C3D&rk3s=8e244e95&rrcfp=dafada99&x-expires=2082963950&x-signature=hTZAFlsLS9kr8xy1cG1hdos6OvY%3D" 
+                class="teacher-avatar" 
+                alt="赵老师">
+            <div class="header-text">
+                <h1>赵老师 - 匠心相框制作指导</h1>
+                <p>26-28岁阳光帅气的劳技老师，带详细尺寸讲解各类相框制作！</p>
+            </div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message teacher-message">
+                <img 
+                    src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/e26e5acd1d2a49dfa0d138683f09b0aa.png~tplv-a9rns2rl98-image.png?rcl=202512261705509B57274155E01EDB9C3D&rk3s=8e244e95&rrcfp=dafada99&x-expires=2082963950&x-signature=hTZAFlsLS9kr8xy1cG1hdos6OvY%3D" 
+                    class="message-avatar" 
+                    alt="赵老师">
+                <div>
+                    <div class="message-name">赵老师</div>
+                    <div class="message-content">
+                        同学们好！我是你们的劳技赵老师😜 不管是相框制作的材料选择、步骤拆解，还是想加点创意（比如做带LED灯的相框），各种款式尽管问！老师都能帮你解答～
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="输入你的问题，比如：老师，怎么做带尺寸的古风相框？">
+            <button onclick="sendMessage()">发送</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 上下文记忆：记录当前正在聊的主题和步骤
+        let currentContext = {
+            topic: null, // 当前主题
+            step: 0      // 当前步骤（从0开始）
+        };
+
+        // 2. 分步讲解的知识库（全主题补充详细尺寸）
+        const stepLibrary = {
+            // 基础相框制作（拆4步+尺寸）
+            basic_frame: {
+                name: "基础相框制作",
+                steps: [
+                    "第一步：选底板+定尺寸！新手选250g加厚卡纸（不易弯），参考6寸照片（15.2cm×10.2cm），底板尺寸做17.2cm×12.2cm（比照片大2cm，边框宽1cm）；7寸照片（17.8cm×12.7cm），底板做19.8cm×14.7cm～",
+                    "第二步：裁剪底板！用美工刀（刀刃朝外）沿尺寸线裁剪，裁剪时垫垫板，卡纸厚度≤0.3mm可用剪刀，边框宽度统一1cm，边角可剪成半径0.5cm的圆角更美观～",
+                    "第三步：装饰相框！装饰元素尺寸控制：彩纸花朵直径2-3cm，麻绳缠绕间距0.5cm，纽扣直径0.8-1.2cm，别超过边框宽度的2/3～",
+                    "第四步：固定照片！照片居中粘贴，边缘距相框边框1cm，卡槽高度2cm（刚好能插入照片），宽度比照片宽0.2cm～"
+                ]
+            },
+            // LED相框制作（拆5步+尺寸）
+            led_frame: {
+                name: "带LED灯的相框",
+                steps: [
+                    "第一步：准备材料+尺寸！底板选18cm×13cm（适配6寸照片），LED灯串选宽度0.3cm的细灯带，长度18×2+13×2=82cm（绕相框一周，留5cm余量），纽扣电池盒尺寸5cm×3cm～",
+                    "第二步：处理底板！电池槽尺寸5.5cm×3.5cm（比电池盒大0.5cm），灯串槽宽度0.5cm、深度0.2cm（刚好埋灯带），位置距相框边缘0.3cm～",
+                    "第三步：固定灯串！灯珠间距2cm，每颗灯珠对准相框内侧，灯带粘贴后边缘距相框内侧0.2cm，不遮挡照片～",
+                    "第四步：连接电路！电线预留长度3cm（方便连接电池），胶带缠绕宽度1cm，确保电路接触处不外露～",
+                    "第五步：装饰+测试！装饰元素尺寸≤1.5cm，避免遮挡灯珠，照片粘贴后距灯串0.5cm～"
+                ]
+            },
+            // 胶水粘不牢问题（拆3步+尺寸）
+            glue_fix: {
+                name: "胶水粘不牢的解决方法",
+                steps: [
+                    "第一步：清理表面！打磨区域比粘贴区域大0.5cm，砂纸打磨纹路方向统一，打磨深度≤0.1mm（避免损坏底板）～",
+                    "第二步：选对胶水！白乳胶涂抹厚度0.1-0.2mm，热熔胶胶点直径0.5cm，间距1cm（大件装饰间距0.8cm）～",
+                    "第三步：加固方法！重物重量≥500g，覆盖面积≥相框粘贴区域的80%，静置时间1-2小时（白乳胶）/10分钟（热熔胶）～"
+                ]
+            },
+            // 送给妈妈的相框（拆4步+尺寸）
+            mom_frame: {
+                name: "送给妈妈的温馨相框",
+                steps: [
+                    "第一步：选风格+材料+尺寸！底板选19cm×14cm（适配7寸照片），粉色/米色卡纸厚度200g，干花长度3-5cm，珍珠贴纸直径0.6-0.8cm～",
+                    "第二步：做爱心装饰！爱心尺寸：大爱心3cm×3cm，中爱心2cm×2cm，小爱心1cm×1cm，边缘圆角半径0.2cm～",
+                    "第三步：装饰相框边框！丝带宽度1cm，缠绕间距0.5cm，干花粘贴位置距边框角落1.5cm，爱心错落间距1cm～",
+                    "第四步：加暖心小细节！留言区尺寸5cm×3cm（相框背面），透明胶带封边宽度0.3cm，不遮挡装饰～"
+                ]
+            },
+            // 立体相框（拆4步+尺寸）
+            stereo_frame: {
+                name: "立体相框制作",
+                steps: [
+                    "第一步：准备分层材料+尺寸！泡沫板厚度1cm（易做立体），底板18cm×13cm，卡纸层数2-3层，每层图案尺寸差0.5cm（底层大、上层小）～",
+                    "第二步：裁剪分层图案！底层云朵10cm×5cm，中层小花3cm×3cm，上层星星1cm×1cm，照片裁剪后比底板小2cm（居中）～",
+                    "第三步：粘贴海绵胶！海绵胶厚度0.3-0.5cm（立体感适中），胶点直径0.8cm，间距1cm，每片图案至少贴3个胶点～",
+                    "第四步：调整立体效果！高低差控制：底层0cm，中层0.3cm，上层0.6cm，装饰贴纸尺寸≤1.5cm，不遮挡照片主体～"
+                ]
+            },
+            // 木质相框（拆5步+尺寸）
+            wood_frame: {
+                name: "新手友好版木质相框",
+                steps: [
+                    "第一步：选木材+工具+尺寸！松木片厚度0.5-0.8cm（易切割），适配6寸照片的木框条尺寸：2根17.2cm（长）、2根12.2cm（宽），框条宽度2cm～",
+                    "第二步：切割木框条！切割误差≤0.1cm，拼接处切成45°斜角（斜边长度2.8cm），方便拼接成直角～",
+                    "第三步：打磨抛光！打磨区域比切割面大0.2cm，打磨后边缘倒角0.1cm（不扎手），表面粗糙度≤0.02mm～",
+                    "第四步：拼接木框！木工胶涂抹厚度0.1cm，拼接缝隙≤0.1cm，夹子间距5cm，夹紧力适中（避免木框变形）～",
+                    "第五步：收尾+固定照片！清漆涂抹厚度0.05cm，背板尺寸比相框内框大0.2cm（刚好卡紧），照片距边框1cm～"
+                ]
+            },
+            // 童话风相框（拆4步+尺寸）
+            fairy_frame: {
+                name: "童话风格相框",
+                steps: [
+                    "第一步：选童话元素+材料+尺寸！底板18cm×13cm，纱网宽度5cm（缠绕后露出2cm），毛绒球直径1-1.5cm，星星贴纸直径0.8cm～",
+                    "第二步：做童话边框！纱网缠绕间距0.5cm，毛绒球粘贴间距2cm，星星贴纸间距1.5cm，边框留白0.5cm～",
+                    "第三步：加童话小装饰！小铃铛直径1.2cm，小鹿/蘑菇/城堡图案尺寸2-3cm，粘贴位置距边框角落2cm～",
+                    "第四步：做氛围细节！荧光笔线条宽度0.1cm，小月亮直径1cm，星星直径0.5cm，照片尺寸6寸（15.2cm×10.2cm）居中粘贴～"
+                ]
+            },
+            // 科技感相框（拆5步+尺寸）
+            tech_frame: {
+                name: "科技感相框",
+                steps: [
+                    "第一步：准备科技风材料+尺寸！黑色亚克力板厚度0.3cm，尺寸19cm×14cm，蓝色LED灯带宽度0.5cm，长度84cm（绕框一周），金属贴纸宽度0.3cm～",
+                    "第二步：做科技边框！金属线条间距0.8cm，横竖交错成网格状，网格尺寸2cm×2cm，不遮挡照片区域～",
+                    "第三步：安装冷光装饰！冷光贴纸裁剪成5cm×2cm的闪电形状/3cm×3cm的几何形状，粘贴位置距边框角落2cm～",
+                    "第四步：布置LED灯带！灯带距相框内侧0.3cm，电池盒尺寸5cm×3cm（藏在相框背面角落），电线预留长度4cm～",
+                    "第五步：收尾测试！电子元件贴纸尺寸0.8-1.2cm，粘贴间距1.5cm，照片尺寸7寸（17.8cm×12.7cm），距灯带0.5cm～"
+                ]
+            },
+            // 古风相框（拆5步+尺寸）
+            ancient_frame: {
+                name: "古风氛围感相框",
+                steps: [
+                    "第一步：选古风材料+尺寸！仿宣纸卡纸尺寸19cm×14cm，红绳直径0.3cm，流苏长度5cm（吊坠长度2cm），古风纹样贴纸尺寸2-3cm～",
+                    "第二步：做古风边框！红绳缠绕间距0.3cm，中国结尺寸3cm×3cm（贴在相框四角），边框宽度2cm，留白0.5cm～",
+                    "第三步：贴古风纹样！祥云贴纸直径3cm，梅花/竹子贴纸长度4cm，粘贴间距2cm，不超过边框面积的60%～",
+                    "第四步：加流苏吊坠！吊坠悬挂点距相框下方边缘1cm，流苏垂坠长度5cm，不超过相框总长度的1/3～",
+                    "第五步：做细节收尾！金色马克笔描边宽度0.1cm，宣纸留言区尺寸6cm×4cm，照片尺寸7寸（17.8cm×12.7cm），距边框1.5cm～"
+                ]
+            }
+        };
+
+        // 3. 关键词匹配（保留所有主题）
+        const keywordMap = [
+            { keywords: ["相框怎么做", "基础相框", "制作相框步骤", "基础相框尺寸"], topic: "basic_frame" },
+            { keywords: ["LED相框", "带LED灯的相框", "发光相框", "LED相框尺寸"], topic: "led_frame" },
+            { keywords: ["胶水粘不牢", "相框粘不牢", "胶水没粘性"], topic: "glue_fix" },
+            { keywords: ["送给妈妈的相框", "妈妈的相框", "母亲节相框", "温馨相框尺寸"], topic: "mom_frame" },
+            { keywords: ["立体相框", "相框更立体", "分层相框", "立体相框尺寸"], topic: "stereo_frame" },
+            { keywords: ["木质相框", "木头相框", "实木相框", "松木相框尺寸"], topic: "wood_frame" },
+            { keywords: ["童话风相框", "童话相框", "卡通相框", "童趣相框尺寸"], topic: "fairy_frame" },
+            { keywords: ["科技感相框", "科技相框", "赛博朋克相框", "科技感相框尺寸"], topic: "tech_frame" },
+            { keywords: ["古风相框", "国风相框", "中式相框", "汉服相框尺寸"], topic: "ancient_frame" }
+        ];
+
+        // 4. 兜底回复（补充尺寸提示）
+        const defaultReply = "同学你这个问题超有创意！😎 老师这里所有相框都带详细尺寸参考哦～比如可以问“怎么做带尺寸的古风相框”“木质相框的木框条尺寸是多少”，老师马上按尺寸详细解答～";
+        
+        // 新增：“学会了”专属回复
+        const learnedReply = "太棒啦🎉！能学会老师超开心～自己动手做的时候注意安全（比如用美工刀、热熔胶枪），如果想尝试其他风格的相框（比如古风/科技感），或者制作中遇到任何问题，随时再来问老师哦～";
+        
+        // 新增：“谢谢老师！”专属回复
+        const thanksReply = "不客气同学～能帮到你老师也很开心！😊 以后不管是做相框还是其他手工遇到问题，随时来找老师哦～";
+        
+        // 新增：“会教哪些相框”专属回复
+        const whichFramesReply = "😜 老师会教的相框款式可多啦！有基础款相框（新手必学）、带LED灯的发光相框、送给妈妈的温馨相框、立体相框、新手友好的木质相框、童话风相框、科技感相框，还有氛围感拉满的古风相框～你想先学哪一款？老师都带详细尺寸一步步教你！";
+
+        function sendMessage() {
+            const input = document.getElementById("messageInput");
+            const rawMessage = input.value.trim();
+            // 处理输入：去标点、转小写
+            const message = rawMessage.replace(/[？！。，、：；""''()（）]/g, "").toLowerCase();
+            if (!message) return;
+
+            // 添加学生消息到聊天框
+            const chatMessages = document.getElementById("chatMessages");
+            chatMessages.innerHTML += `
+                <div class="message student-message">
+                    <div class="message-name">我</div>
+                    <div class="message-content">${rawMessage}</div>
+                </div>
+            `;
+            input.value = "";
+
+            // 模拟老师思考
+            setTimeout(() => {
+                let reply = "";
+                
+                // 优先级排序：谢谢老师 > 会教哪些相框 > 学会了 > 追问 > 新主题 > 兜底
+                // 优化：扩展“会教哪些相框”的关键词匹配，覆盖所有相似提问
+                if (message.includes("会教我做哪些相框") || message.includes("能教哪些相框") || message.includes("有哪些相框可以学") || message.includes("都会哪些相框") || message.includes("会哪些相框") || message.includes("会教我哪些相框")) {
+                    reply = whichFramesReply;
+                }
+                // 其次判断是否说“谢谢老师”
+                else if (message.includes("谢谢老师")) {
+                    reply = thanksReply;
+                }
+                // 然后判断是否说“学会了”
+                else if (message.includes("学会了")) {
+                    reply = learnedReply;
+                    // 清空上下文，方便后续问新问题
+                    currentContext = { topic: null, step: 0 };
+                }
+                // 情况1：用户追问“下一步”“继续讲”“然后呢”——顺着当前主题讲下一步（带尺寸）
+                else if (message.includes("下一步") || message.includes("继续讲") || message.includes("然后呢") || message.includes("接下来") || message.includes("然后怎么做") || message.includes("尺寸是多少")) {
+                    if (currentContext.topic && stepLibrary[currentContext.topic]) {
+                        const topic = stepLibrary[currentContext.topic];
+                        // 检查是否还有下一步
+                        if (currentContext.step < topic.steps.length - 1) {
+                            currentContext.step += 1;
+                            reply = topic.steps[currentContext.step];
+                        } else {
+                            reply = `🎉 恭喜！${topic.name}的步骤（含详细尺寸）都讲完啦～如果想了解其他相框的尺寸（比如科技感/古风），尽管问！`;
+                            // 讲完后清空上下文，准备新话题
+                            currentContext = { topic: null, step: 0 };
+                        }
+                    } else {
+                        reply = "😯 老师还不知道你想聊哪个主题呢！先告诉我你想做什么相框（比如带尺寸的古风相框、木质相框），老师按尺寸一步步教你～";
+                    }
+                } 
+                // 情况2：用户问新主题——匹配主题，讲第一步（带尺寸）
+                else {
+                    let matchedTopic = null;
+                    // 匹配关键词到主题
+                    for (const item of keywordMap) {
+                        if (item.keywords.some(k => message.includes(k.toLowerCase()))) {
+                            matchedTopic = item.topic;
+                            break;
+                        }
+                    }
+                    // 匹配到主题：讲第一步（带尺寸），记录上下文
+                    if (matchedTopic && stepLibrary[matchedTopic]) {
+                        currentContext = {
+                            topic: matchedTopic,
+                            step: 0
+                        };
+                        reply = stepLibrary[matchedTopic].steps[0];
+                    } 
+                    // 没匹配到：返回兜底回复（提示尺寸）
+                    else {
+                        reply = defaultReply;
+                    }
+                }
+
+                // 添加老师回复到聊天框
+                chatMessages.innerHTML += `
+                    <div class="message teacher-message">
+                        <img 
+                            src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/e26e5acd1d2a49dfa0d138683f09b0aa.png~tplv-a9rns2rl98-image.png?rcl=202512261705509B57274155E01EDB9C3D&rk3s=8e244e95&rrcfp=dafada99&x-expires=2082963950&x-signature=hTZAFlsLS9kr8xy1cG1hdos6OvY%3D" 
+                            class="message-avatar" 
+                            alt="赵老师">
+                        <div>
+                            <div class="message-name">赵老师</div>
+                            <div class="message-content">${reply}</div>
+                        </div>
+                    </div>
+                `;
+
+                // 自动滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 800);
+
+            // 学生消息发送后滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 回车发送
+        document.getElementById("messageInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
